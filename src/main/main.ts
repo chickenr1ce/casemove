@@ -1,5 +1,9 @@
 import 'core-js/stable';
 import { BrowserWindow, app, ipcMain, session, shell } from 'electron';
+
+if (process.platform === 'linux') {
+  app.commandLine.appendSwitch('disable-gpu-sandbox');
+}
 import * as fs from 'fs';
 import GlobalOffensive from 'globaloffensive';
 import os from 'os';
@@ -80,9 +84,23 @@ async function checkSteam(): Promise<{
 }> {
   let steamName = 'steam.exe';
   if (process.platform == 'linux') {
-    return {
-      status: false,
-    };
+    return await find('name', 'steam', true)
+      .then(function (list) {
+        if (list.length > 0) {
+          return {
+            pid: list[0].pid,
+            status: true,
+          };
+        }
+        return {
+          status: false,
+        };
+      })
+      .catch(function (_err) {
+        return {
+          status: false,
+        };
+      });
   }
   if (process.platform == 'darwin') {
     return {

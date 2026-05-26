@@ -5,5 +5,6 @@ import {
 } from '../configs/webpack.paths';
 
 if (!fs.existsSync(srcNodeModulesPath) && fs.existsSync(appNodeModulesPath)) {
-  fs.symlinkSync(appNodeModulesPath, srcNodeModulesPath, 'junction');
+  const symlinkType = process.platform === 'win32' ? 'junction' : 'dir';
+  fs.symlinkSync(appNodeModulesPath, srcNodeModulesPath, symlinkType);
 }
