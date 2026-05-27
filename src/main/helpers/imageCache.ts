@@ -11,6 +11,7 @@ const CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 let imageMap: Map<string, string> | null = null;
 let cacheFilePath: string | null = null;
+let initPromise: Promise<void> | null = null;
 
 function getCachePath(): string {
   if (cacheFilePath) return cacheFilePath;
@@ -77,32 +78,39 @@ async function fetchImagesJson(): Promise<Record<string, string>> {
 }
 
 export async function initImageCache(): Promise<void> {
-  // Try disk cache first
-  let data = readCache();
+  // Guard against double-init: return existing promise if already started
+  if (initPromise) return initPromise;
 
-  // If no valid cache, fetch from network
-  if (!data) {
-    try {
-      data = await fetchImagesJson();
-      writeCache(data);
-    } catch (err) {
-      log.error('Failed to fetch images.json:', err);
-      // Try stale cache as last resort
-      data = readCacheStale();
-      if (!data) {
-        log.error('No image cache available, images will not resolve');
-        imageMap = new Map();
-        return;
+  initPromise = (async () => {
+    // Try disk cache first
+    let data = readCache();
+
+    // If no valid cache, fetch from network
+    if (!data) {
+      try {
+        data = await fetchImagesJson();
+        writeCache(data);
+      } catch (err) {
+        log.error('Failed to fetch images.json:', err);
+        // Try stale cache as last resort
+        data = readCacheStale();
+        if (!data) {
+          log.error('No image cache available, images will not resolve');
+          imageMap = new Map();
+          return;
+        }
       }
+    } else {
+      // Refresh in background
+      fetchImagesJson()
+        .then((fresh) => writeCache(fresh))
+        .catch((err) => log.warn('Background image refresh failed:', err));
     }
-  } else {
-    // Refresh in background
-    fetchImagesJson()
-      .then((fresh) => writeCache(fresh))
-      .catch((err) => log.warn('Background image refresh failed:', err));
-  }
 
-  imageMap = new Map(Object.entries(data));
+    imageMap = new Map(Object.entries(data));
+  })();
+
+  return initPromise;
 }
 
 function readCacheStale(): Record<string, string> | null {
@@ -128,9 +136,13 @@ export function getImageUrl(imagePath: string): string | undefined {
 
 /**
  * Return the full image mapping for bulk transfer to renderer.
+ * Waits for initImageCache() to complete before returning.
  * Returns a plain object suitable for IPC serialization.
  */
-export function getImageMapping(): Record<string, string> {
+export async function getImageMapping(): Promise<Record<string, string>> {
+  if (initPromise) {
+    await initPromise;
+  }
   if (!imageMap) return {};
   return Object.fromEntries(imageMap);
 }

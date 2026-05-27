@@ -404,9 +404,10 @@ ipcMain.handle('close-steam', async () => {
   return false;
 });
 
-// Image cache: send full mapping to renderer for synchronous lookups
+// Image cache: send full mapping to renderer for synchronous lookups.
+// Waits for initImageCache() if it is still in progress.
 ipcMain.handle('getImageMapping', async () => {
-  return getImageMapping();
+  return await getImageMapping();
 });
 
 emitterAccount.on(
