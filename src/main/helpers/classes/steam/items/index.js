@@ -463,7 +463,7 @@ class items {
     // Weapons and knifes
     if (storageRow['paint_index'] !== undefined) {
       var skinPatternName = this.getPaintDetails(storageRow['paint_index']);
-      var imageInventory = `econ/default_generated/${defIndexresult['name']}_${skinPatternName['name']}_light_large`;
+      var imageInventory = `econ/default_generated/${defIndexresult['name']}_${skinPatternName['name']}_light`;
     } else if (defIndexresult['baseitem'] == 1) {
       var imageInventory = `econ/weapons/base_weapons/${defIndexresult['name']}`;
     }

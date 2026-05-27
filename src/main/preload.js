@@ -7,6 +7,10 @@ contextBridge.exposeInMainWorld('electron', {
       ipcRenderer.send('ipc-example', message);
     },
 
+    getImageMapping() {
+      return ipcRenderer.invoke('getImageMapping');
+    },
+
     // User commands
     refreshInventory() {
       ipcRenderer.send('refreshInventory');

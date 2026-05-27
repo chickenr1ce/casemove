@@ -15,7 +15,10 @@ declare global {
         set: (key: string, val: any) => void;
         // any other methods you've defined...
       },
-      ipcRenderer: any
+      ipcRenderer: {
+        getImageMapping: () => Promise<Record<string, string>>;
+        [key: string]: any;
+      }
     }
     
   }

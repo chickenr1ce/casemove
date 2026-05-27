@@ -55,6 +55,7 @@ import { setTradeFoundMatch } from './store/actions/modalTrade';
 import { pricing_addPrice } from './store/actions/pricingActions';
 import { signOut } from './store/actions/userStatsActions';
 import { handleUserEvent } from './store/handleMessage';
+import { initImageMap } from './functionsClasses/createCSGOImage';
 import LoginPage from './views/login/login';
 import OverviewPage from './views/overview/overview';
 import settingsPage from './views/settings/settings';
@@ -97,6 +98,9 @@ function AppContent() {
     [getToMoveContext, setToMoveContext]
   );
 
+  // Track image map loading to force re-render once map is ready
+  const [imageMapReady, setImageMapReady] = useState(false);
+
   const handleInfo = async () => {
     const key = 'hasSeenInfoModal';
     const value = await window.electron.store.get(key);
@@ -108,6 +112,7 @@ function AppContent() {
 
   useEffect(() => {
     handleInfo();
+    initImageMap().then(() => setImageMapReady(true));
   }, []);
 
   // Redux user details
@@ -902,7 +907,7 @@ function AppContent() {
             </div>
           </div>
           <main className="flex-1 dark:bg-dark-level-one">
-            <Router>
+            <Router key={imageMapReady ? 'ready' : 'loading'}>
               <Switch>
                 <toMoveContext.Provider value={toMoveValue}>
                   {userDetails.isLoggedIn ? (

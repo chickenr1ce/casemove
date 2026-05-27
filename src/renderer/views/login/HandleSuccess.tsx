@@ -14,7 +14,7 @@ async function getProfilePicture(steamID: string): Promise<string> {
     const profilePicture = await getURL(steamID);
     return profilePicture as string;
   } catch (error) {
-    return createCSGOImage("econ/characters/customplayer_tm_separatist");
+    return createCSGOImage("econ/characters/customplayer_tm_leet_variantf");
   }
 }
 export async function handleSuccess(returnSuccessPackage: LoginCommandReturnPackage, dispatch: Function, currentState: State) {

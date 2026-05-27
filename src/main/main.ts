@@ -38,6 +38,7 @@ import { autoUpdater } from 'electron-updater';
 import { emitterAccount } from '../emitters';
 import { flowLoginRegularQR } from './helpers/login/flowLoginRegularQR';
 import { WalletInterface } from '../renderer/interfaces/states';
+import { getImageMapping, initImageCache } from './helpers/imageCache';
 
 autoUpdater.logger = log;
 // @ts-ignore
@@ -295,6 +296,9 @@ if (!gotTheLock) {
       currentLocale = app.getLocale();
       console.log('Currentlocal', currentLocale);
 
+      // Start loading image cache in background (non-blocking)
+      initImageCache();
+
       if (process.env.NODE_ENV === 'development' && reactNombers) {
         let reactDevToolsPath = '';
         // on windows
@@ -398,6 +402,11 @@ ipcMain.handle('close-steam', async () => {
     return true;
   }
   return false;
+});
+
+// Image cache: send full mapping to renderer for synchronous lookups
+ipcMain.handle('getImageMapping', async () => {
+  return getImageMapping();
 });
 
 emitterAccount.on(
